@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <div class="store-section-heading">
+            <div>
+                <h2>Order Management</h2>
+                <p>Monitor and manage customer orders.</p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-outline">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="orders-panel">
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Customer</th>
+                            <th>Order Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ order.order_number }}</strong>
+                            </td>
+
+                            <td>
+                                {{ order.customer.full_name if order.customer else 'Unknown' }}
+                            </td>
+
+                            <td>
+                                {{ order.created_at.strftime('%d-%m-%Y %H:%M') if order.created_at else '-' }}
+                            </td>
+
+                            <td>
+                                ₹{{ "{:,.2f}".format(order.total_amount|float) }}
+                            </td>
+
+                            <td>
+                                {% if order.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif order.status == 'CONFIRMED' %}
+                                    <span class="badge bg-primary">
+                                        Confirmed
+                                    </span>
+
+                                {% elif order.status == 'SHIPPED' %}
+                                    <span class="badge bg-info text-dark">
+                                        Shipped
+                                    </span>
+
+                                {% elif order.status == 'DELIVERED' %}
+                                    <span class="badge bg-success">
+                                        Delivered
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('admin.order_details', order_id=order.id) }}"
+                                   class="btn btn-primary">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                No customer orders available yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Login
+PyMySQL
+python-dotenv
+pytest
+gunicorn; platform_system != "Windows"
+Flask-WTF
+email-validator

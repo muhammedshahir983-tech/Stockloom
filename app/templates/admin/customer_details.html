@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Details | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <div class="store-section-heading">
+
+            <div>
+                <h2>Customer Details</h2>
+                <p>View customer information and purchase history.</p>
+            </div>
+
+            <a href="{{ url_for('admin.manage_customers') }}"
+               class="btn btn-outline">
+                Back to Customers
+            </a>
+
+        </div>
+
+        <!-- CUSTOMER INFORMATION -->
+
+        <div class="orders-panel">
+
+            <h3>Customer Information</h3>
+
+            <p>
+                <strong>Customer ID:</strong>
+                {{ customer.id }}
+            </p>
+
+            <p>
+                <strong>Full Name:</strong>
+                {{ customer.full_name }}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                {{ customer.email }}
+            </p>
+
+            <p>
+                <strong>Registration Date:</strong>
+                {{ customer.created_at.strftime('%d-%m-%Y %H:%M') if customer.created_at else '-' }}
+            </p>
+
+            <p>
+                <strong>Account Status:</strong>
+
+                {% if customer.is_active %}
+
+                    <span class="badge bg-success">
+                        Active
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-danger">
+                        Inactive
+                    </span>
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <!-- CUSTOMER ORDER HISTORY -->
+
+        <div class="orders-panel">
+
+            <h3>Customer Order History</h3>
+
+            {% if orders %}
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Order Date</th>
+                            <th>Products</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ order.order_number }}</strong>
+                            </td>
+
+                            <td>
+                                {{ order.created_at.strftime('%d-%m-%Y') if order.created_at else '-' }}
+                            </td>
+
+                            <td>
+                                {{ order.items|length }}
+                            </td>
+
+                            <td>
+                                ₹{{ "{:,.2f}".format(order.total_amount|float) }}
+                            </td>
+
+                            <td>
+
+                                {% if order.status == 'PENDING' %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif order.status == 'CONFIRMED' %}
+
+                                    <span class="badge bg-primary">
+                                        Confirmed
+                                    </span>
+
+                                {% elif order.status == 'SHIPPED' %}
+
+                                    <span class="badge bg-info text-dark">
+                                        Shipped
+                                    </span>
+
+                                {% elif order.status == 'DELIVERED' %}
+
+                                    <span class="badge bg-success">
+                                        Delivered
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+                                        Cancelled
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for(
+                                    'admin.order_details',
+                                    order_id=order.id
+                                ) }}"
+                                   class="btn btn-primary">
+                                    View Order
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <h3>No Orders Yet</h3>
+
+                <p>
+                    This customer has not placed any orders.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

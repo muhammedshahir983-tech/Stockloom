@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Order Details | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <div class="store-section-heading">
+
+            <div>
+                <h2>Order Details</h2>
+                <p>Review customer purchase information.</p>
+            </div>
+
+            <a href="{{ url_for('admin.manage_orders') }}"
+               class="btn btn-outline">
+                Back to Orders
+            </a>
+
+        </div>
+
+        <!-- ORDER INFORMATION -->
+
+        <div class="orders-panel">
+
+            <h3>Order Information</h3>
+
+            <p>
+                <strong>Order Number:</strong>
+                {{ order.order_number }}
+            </p>
+
+            <p>
+                <strong>Customer:</strong>
+                {{ order.customer.full_name if order.customer else 'Unknown' }}
+            </p>
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ order.created_at.strftime('%d-%m-%Y %H:%M') if order.created_at else '-' }}
+            </p>
+
+            <p>
+                <strong>Order Status:</strong>
+                {{ order.status }}
+            </p>
+
+            <p>
+                <strong>Payment Currency:</strong>
+                {{ order.currency }}
+            </p>
+
+        </div>
+
+
+        <!-- PURCHASED PRODUCTS -->
+
+        <div class="orders-panel">
+
+            <h3>Purchased Products</h3>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in order.items %}
+
+                        <tr>
+
+                            <td>{{ item.product_name }}</td>
+
+                            <td>{{ item.sku }}</td>
+
+                            <td>
+                                ₹{{ "{:,.2f}".format(item.unit_price|float) }}
+                            </td>
+
+                            <td>{{ item.quantity }}</td>
+
+                            <td>
+                                ₹{{ "{:,.2f}".format(item.line_total|float) }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div style="text-align:right; margin-top:25px;">
+
+                <h2>
+                    Total: ₹{{ "{:,.2f}".format(order.total_amount|float) }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- ORDER STATUS MANAGEMENT -->
+
+        <div class="orders-panel">
+
+            <h3>Update Order Status</h3>
+
+            {% if order.status == 'PENDING' %}
+
+                <p>Choose whether to confirm or cancel this order.</p>
+
+                <form method="POST"
+                      action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            name="status"
+                            value="CONFIRMED"
+                            class="btn btn-primary">
+                        Confirm Order
+                    </button>
+
+                    <button type="submit"
+                            name="status"
+                            value="CANCELLED"
+                            class="btn btn-outline"
+                            onclick="return confirm('Are you sure you want to cancel this order?')">
+                        Cancel Order
+                    </button>
+
+                </form>
+
+            {% elif order.status == 'CONFIRMED' %}
+
+                <p>This order is confirmed and ready for shipping.</p>
+
+                <form method="POST"
+                      action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            name="status"
+                            value="SHIPPED"
+                            class="btn btn-primary">
+                        Mark as Shipped
+                    </button>
+
+                    <button type="submit"
+                            name="status"
+                            value="CANCELLED"
+                            class="btn btn-outline"
+                            onclick="return confirm('Are you sure you want to cancel this order?')">
+                        Cancel Order
+                    </button>
+
+                </form>
+
+            {% elif order.status == 'SHIPPED' %}
+
+                <p>This order has been shipped.</p>
+
+                <form method="POST"
+                      action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            name="status"
+                            value="DELIVERED"
+                            class="btn btn-primary">
+                        Mark as Delivered
+                    </button>
+
+                </form>
+
+            {% elif order.status == 'DELIVERED' %}
+
+                <div class="alert alert-success">
+                    This order has been successfully delivered.
+                </div>
+
+            {% elif order.status == 'CANCELLED' %}
+
+                <div class="alert alert-danger">
+                    This order has been cancelled.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

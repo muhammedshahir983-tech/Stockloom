@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <div class="store-section-heading">
+            <div>
+                <h2>Track Your Order</h2>
+                <p>View your order details and delivery progress.</p>
+            </div>
+
+            <a href="{{ url_for('orders.my_orders') }}"
+               class="btn btn-outline">
+                Back to My Orders
+            </a>
+        </div>
+
+        <!-- ORDER INFORMATION -->
+
+        <div class="orders-panel">
+
+            <h3>Order Information</h3>
+
+            <p>
+                <strong>Order Number:</strong>
+                {{ order.order_number }}
+            </p>
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ order.created_at.strftime('%d-%m-%Y %H:%M') if order.created_at else '-' }}
+            </p>
+
+            <p>
+                <strong>Order Status:</strong>
+                {{ order.status }}
+            </p>
+
+            <p>
+                <strong>Currency:</strong>
+                {{ order.currency }}
+            </p>
+
+        </div>
+
+        <!-- DELIVERY PROGRESS -->
+
+        <div class="orders-panel">
+
+            <h3>Delivery Progress</h3>
+
+            {% if order.status == 'CANCELLED' %}
+
+                <div class="alert alert-danger">
+                    This order has been cancelled.
+                </div>
+
+            {% else %}
+
+                <div style="display:flex; justify-content:space-between;
+                            gap:10px; flex-wrap:wrap; margin-top:25px;">
+
+                    {% set stages = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED'] %}
+
+                    {% for stage in stages %}
+
+                        <div style="text-align:center; flex:1; min-width:70px;">
+
+                            {% if stages.index(stage) <= stages.index(order.status) %}
+
+                                <div style="background:#17b89a; color:white;
+                                            width:35px; height:35px;
+                                            border-radius:50%; margin:auto;
+                                            display:grid; place-items:center;">
+                                    ✓
+                                </div>
+
+                            {% else %}
+
+                                <div style="background:#e7ebf2; color:#78869a;
+                                            width:35px; height:35px;
+                                            border-radius:50%; margin:auto;
+                                            display:grid; place-items:center;">
+                                    {{ loop.index }}
+                                </div>
+
+                            {% endif %}
+
+                            <p style="font-size:12px; margin-top:10px;">
+                                {{ stage }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- ORDER ITEMS -->
+
+        <div class="orders-panel">
+
+            <h3>Purchased Products</h3>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in order.items %}
+
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.sku }}</td>
+                            <td>{{ item.quantity }}</td>
+
+                            <td>
+                                ₹{{ "{:,.2f}".format(item.unit_price|float) }}
+                            </td>
+
+                            <td>
+                                ₹{{ "{:,.2f}".format(item.line_total|float) }}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div style="text-align:right; margin-top:25px;">
+
+                <h2>
+                    Total: ₹{{ "{:,.2f}".format(order.total_amount|float) }}
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div style="margin-top:20px;">
+
+            <a href="{{ url_for('orders.shop') }}"
+               class="btn btn-primary">
+                Continue Shopping
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

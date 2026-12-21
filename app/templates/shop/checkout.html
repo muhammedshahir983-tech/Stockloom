@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <h2>Secure Checkout</h2>
+        <p class="form-description">
+            Review your order before confirming your purchase.
+        </p>
+
+        <div class="orders-panel">
+
+            <h3>Order Summary</h3>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>
+                                ₹{{ "{:,.2f}".format(item.product.price|float) }}
+                            </td>
+                            <td>
+                                ₹{{ "{:,.2f}".format(item.line_total|float) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="text-align:right; margin-top:25px;">
+                <h2>
+                    Total: ₹{{ "{:,.2f}".format(total|float) }}
+                </h2>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('orders.checkout') }}"
+                  style="margin-top:25px;">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="btn btn-primary">
+                    Confirm and Place Order
+                </button>
+
+                <a href="{{ url_for('orders.view_cart') }}"
+                   class="btn btn-outline">
+                    Back to Cart
+                </a>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

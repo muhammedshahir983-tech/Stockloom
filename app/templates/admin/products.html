@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}StockLoom | Products{% endblock %}
+
+{% block content %}
+
+<div class="products-header">
+
+    <div>
+        <p class="dashboard-overline">INVENTORY MANAGEMENT</p>
+        <h1>Products</h1>
+        <p>Manage your business products and stock.</p>
+    </div>
+
+    <a href="{{ url_for('products.add_product') }}"
+       class="btn btn-primary">
+        + Add Product
+    </a>
+
+</div>
+
+<div class="orders-panel">
+
+    <h2>Product Inventory</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.sku }}</td>
+                    <td>
+    {{ product.category.name if product.category else 'Uncategorised' }}
+</td>
+                    <td>₹{{ "%.2f"|format(product.price) }}</td>
+                    <td>{{ product.stock_qty }}</td>
+
+                    <td>
+                        {% if not product.is_active %}
+                            Inactive
+                        {% elif product.stock_qty == 0 %}
+                            Out of Stock
+                        {% elif product.stock_qty <= product.low_stock_threshold %}
+                            Low Stock
+                        {% else %}
+                            Available
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for(
+                            'products.edit_product',
+                            product_id=product.id
+                        ) }}">Edit</a>
+
+                        {% if product.is_active %}
+
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'products.deactivate_product',
+                                  product_id=product.id
+                              ) }}"
+                              style="display:inline">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    onclick="return confirm('Deactivate this product?')">
+                                Deactivate
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">
+                        No products available. Add your first product.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

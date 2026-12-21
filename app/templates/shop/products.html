@@ -1,0 +1,317 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shop Electronics | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <!-- HERO SECTION -->
+    <section class="store-hero">
+
+        <div class="store-eyebrow">
+            Welcome to StockLoom Store
+        </div>
+
+        <h1>Technology that moves you forward.</h1>
+
+        <p>
+            Explore quality laptops, smartphones and electronics.
+            Find the right technology at the right price.
+        </p>
+
+    </section>
+
+
+    <!-- STORE HEADING -->
+    <section class="store-section">
+
+        <div class="store-section-heading">
+
+            <div>
+                <h2>Explore Our Products</h2>
+                <p>Discover our latest available electronics.</p>
+            </div>
+
+            <span>{{ products|length }} Products Available</span>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER -->
+        <div class="store-toolbar">
+
+            <div class="store-search">
+
+                <input
+                    type="search"
+                    id="productSearch"
+                    placeholder="Search laptops, smartphones, SKU..."
+                    aria-label="Search products"
+                >
+
+            </div>
+
+            <select id="categoryFilter" class="form-control"
+                    style="max-width:230px;">
+
+                <option value="all">All Categories</option>
+
+                {% set ns = namespace(names=[]) %}
+
+                {% for product in products %}
+
+                    {% if product.category
+                          and product.category.name not in ns.names %}
+
+                        {% set ns.names = ns.names + [product.category.name] %}
+
+                        <option value="{{ product.category.name|lower }}">
+                            {{ product.category.name }}
+                        </option>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if products|selectattr('category', 'equalto', none)|list %}
+                    <option value="uncategorized">Uncategorized</option>
+                {% endif %}
+
+            </select>
+
+        </div>
+
+
+        <!-- PRODUCT GRID -->
+        <div class="product-grid" id="productGrid">
+
+            {% for product in products %}
+
+            <article
+                class="product-card"
+                data-name="{{ (product.name ~ ' ' ~ product.sku ~ ' ' ~ (product.description or ''))|lower }}"
+                data-category="{{ product.category.name|lower if product.category else 'uncategorized' }}"
+            >
+
+                <!-- PRODUCT IMAGE -->
+                <div class="product-media">
+
+                    {% if product.image_key and
+                          (product.image_key.startswith('http://') or
+                           product.image_key.startswith('https://')) %}
+
+                        <img
+                            src="{{ product.image_key }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+
+                    {% elif product.image_key and
+                            product.image_key.startswith('images/') %}
+
+                        <img
+                            src="{{ url_for('static', filename=product.image_key) }}"
+                            alt="{{ product.name }}"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <div class="product-image-placeholder"
+                             aria-label="Product image placeholder">
+
+                            {% if 'laptop' in product.name|lower %}
+                                💻
+                            {% elif 'samsung' in product.name|lower
+                                  or 'mobile' in product.name|lower
+                                  or 'phone' in product.name|lower %}
+                                📱
+                            {% else %}
+                                📦
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PRODUCT INFORMATION -->
+                <div class="product-info">
+
+                    <div class="product-category">
+                        {{ product.category.name if product.category else 'Electronics' }}
+                    </div>
+
+                    <h3 class="product-name">
+                        {{ product.name }}
+                    </h3>
+
+                    <p class="product-description">
+                        {{ product.description or 'Discover quality technology with StockLoom.' }}
+                    </p>
+
+                    <div class="product-sku">
+                        Product SKU: {{ product.sku }}
+                    </div>
+
+                    <div class="product-price">
+                        ₹{{ "{:,.2f}".format(product.price|float) }}
+                    </div>
+
+                    <div class="product-stock">
+
+                        {% if product.stock_qty == 0 %}
+
+                            <span class="stock-unavailable">
+                                ● Out of Stock
+                            </span>
+
+                        {% elif product.stock_qty <= product.low_stock_threshold %}
+
+                            <span class="stock-low">
+                                ● Only {{ product.stock_qty }} left
+                            </span>
+
+                        {% else %}
+
+                            <span class="stock-available">
+                                ● In Stock
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                   <div class="product-actions">
+
+    {% if product.stock_qty > 0 %}
+
+        <form method="POST"
+              action="{{ url_for('orders.add_to_cart', product_id=product.id) }}"
+              style="width:100%;">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="number"
+                   name="quantity"
+                   value="1"
+                   min="1"
+                   max="{{ product.stock_qty }}"
+                   class="form-control"
+                   style="margin-bottom:10px;"
+                   required>
+
+            <button type="submit"
+                    class="btn btn-primary btn-full">
+                🛒 Add to Cart
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <button class="btn btn-outline btn-full" disabled>
+            Out of Stock
+        </button>
+
+    {% endif %}
+
+</div> 
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- NO SEARCH RESULTS -->
+        <div id="noProducts"
+             class="store-empty"
+             style="display:none;">
+
+            <h3>No products found</h3>
+
+            <p>
+                Try another product name or category.
+            </p>
+
+        </div>
+
+        {% if not products %}
+
+            <div class="store-empty">
+                <h3>Our store is being updated.</h3>
+                <p>Please check back soon for available products.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- SEARCH AND CATEGORY FILTER -->
+{% endblock %}
+
+{% block extra_scripts %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("productSearch");
+    const category = document.getElementById("categoryFilter");
+    const cards = document.querySelectorAll(".product-card");
+    const emptyMessage = document.getElementById("noProducts");
+
+    function filterProducts() {
+
+        const searchValue = search.value.toLowerCase().trim();
+        const categoryValue = category.value;
+
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+
+            const name = card.dataset.name;
+            const productCategory = card.dataset.category;
+
+            const matchesSearch = name.includes(searchValue);
+
+            const matchesCategory =
+                categoryValue === "all" ||
+                productCategory === categoryValue;
+
+            const visible = matchesSearch && matchesCategory;
+
+            card.style.display = visible ? "" : "none";
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        emptyMessage.style.display =
+            visibleCount === 0 && cards.length > 0 ? "block" : "none";
+
+    }
+
+    search.addEventListener("input", filterProducts);
+    category.addEventListener("change", filterProducts);
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}
+CloudOps | Login
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <section class="hero-panel">
+
+        <div class="hero-label">
+            WELCOME TO CLOUDOPS
+        </div>
+
+        <h1>Your Business. Your Inventory. One Platform.</h1>
+
+        <p>
+            Access your account to manage products,
+            monitor inventory and keep track of orders
+            through one centralized platform.
+        </p>
+
+        <ul class="hero-features">
+            <li>✓ Secure account access</li>
+            <li>✓ Organized product management</li>
+            <li>✓ Easy order tracking</li>
+            <li>✓ Business information in one place</li>
+        </ul>
+
+    </section>
+
+    <section class="form-card">
+
+        <h2>Welcome Back!</h2>
+
+        <p class="form-description">
+            Sign in to continue to your Stockloom account.
+        </p>
+
+        <form method="POST">
+
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+
+                {{ form.email.label }}
+
+                {{ form.email(
+                    class="form-control",
+                    placeholder="Enter your email"
+                ) }}
+
+                {% for error in form.email.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-group">
+
+                {{ form.password.label }}
+
+                {{ form.password(
+                    class="form-control",
+                    placeholder="Enter your password"
+                ) }}
+
+                {% for error in form.password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-group">
+
+                {{ form.remember_me() }}
+
+                {{ form.remember_me.label }}
+
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-full") }}
+
+        </form>
+
+        <div class="form-footer">
+
+            Don't have an account?
+
+            <a href="{{ url_for('auth.register') }}"
+               class="form-link">
+                Create an account
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

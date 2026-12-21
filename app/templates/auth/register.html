@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}
+Stockloom | Create Account
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <section class="hero-panel">
+
+        <div class="hero-label">
+            CLOUDOPS PLATFORM
+        </div>
+
+        <h1>Manage Your Business Smarter.</h1>
+
+        <p>
+            A modern inventory and order management platform
+            designed to simplify product tracking,
+            stock management and customer orders.
+        </p>
+
+        <ul class="hero-features">
+            <li>✓ Intelligent inventory management</li>
+            <li>✓ Centralized order tracking</li>
+            <li>✓ Real-time business insights</li>
+            <li>✓ Secure customer accounts</li>
+        </ul>
+
+    </section>
+
+    <section class="form-card">
+
+        <h2>Create Account</h2>
+
+        <p class="form-description">
+            Join Stockloom and manage your business efficiently.
+        </p>
+
+        <form method="POST">
+
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.full_name.label }}
+                {{ form.full_name(class="form-control",
+                placeholder="Enter your full name") }}
+
+                {% for error in form.full_name.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(class="form-control",
+                placeholder="Enter your email") }}
+
+                {% for error in form.email.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control",
+                placeholder="Minimum 12 characters") }}
+
+                {% for error in form.password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+                {{ form.confirm_password(class="form-control",
+                placeholder="Confirm your password") }}
+
+                {% for error in form.confirm_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-full") }}
+
+        </form>
+
+        <div class="form-footer">
+
+            Already have an account?
+
+            <a href="{{ url_for('auth.login') }}"
+               class="form-link">
+                Sign in
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

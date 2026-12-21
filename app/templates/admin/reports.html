@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Analytics | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <!-- PAGE HEADER -->
+    <section class="store-section">
+
+        <div class="store-section-heading">
+
+            <div>
+                <p class="dashboard-overline">BUSINESS INTELLIGENCE</p>
+                <h2>Sales Reports & Analytics</h2>
+                <p>Monitor business performance and sales activities.</p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-outline">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <!-- REVENUE SUMMARY -->
+        <div class="dashboard-grid">
+
+            <div class="stat-card">
+                <span>Total Revenue</span>
+                <h2>₹{{ "{:,.2f}".format(summary.total_revenue|default(0, true)|float) }}</h2>
+                <p>Delivered orders only</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Orders</span>
+                <h2>{{ summary.total_orders|default(0, true) }}</h2>
+                <p>All customer orders</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Delivered Orders</span>
+                <h2>{{ summary.delivered_orders|default(0, true) }}</h2>
+                <p>Successfully delivered</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Orders</span>
+                <h2>{{ summary.pending_orders|default(0, true) }}</h2>
+                <p>Awaiting processing</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Cancelled Orders</span>
+                <h2>{{ summary.cancelled_orders|default(0, true) }}</h2>
+                <p>Cancelled transactions</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Average Order Value</span>
+                <h2>₹{{ "{:,.2f}".format(summary.average_order_value|default(0, true)|float) }}</h2>
+                <p>Average delivered order</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DAILY SALES ANALYTICS -->
+    <section class="orders-panel">
+
+        <h2>Daily Sales – Last 7 Days</h2>
+
+        <p class="sales-description">
+            Revenue generated from delivered orders.
+        </p>
+
+        {% if daily_sales %}
+
+            {% set max_revenue = daily_sales|map(attribute='revenue')|max|float %}
+
+            {% for sale in daily_sales %}
+
+                {% set bar_width = ((sale.revenue|float / max_revenue * 100)|round(1)) if max_revenue > 0 else 0 %}
+
+                <div class="sales-row">
+
+                    <div class="sales-row-heading">
+
+                        <strong>
+                            {{ sale.sale_date.strftime('%d-%m-%Y') }}
+                        </strong>
+
+                        <strong>
+                            ₹{{ "{:,.2f}".format(sale.revenue|float) }}
+                        </strong>
+
+                    </div>
+
+                    <div class="sales-bar-track">
+
+                        <div
+                            class="sales-bar-fill"
+                            data-width="{{ bar_width }}">
+                        </div>
+
+                    </div>
+
+                    <small>
+                        {{ sale.order_count }} delivered orders
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No sales data available</h3>
+                <p>Delivered orders will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- TOP SELLING PRODUCTS -->
+    <section class="orders-panel">
+
+        <h2>Top-Selling Products</h2>
+
+        <p class="sales-description">
+            Best-performing products based on delivered orders.
+        </p>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Units Sold</th>
+                        <th>Total Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in top_products %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ product.product_name }}</strong>
+                        </td>
+
+                        <td>{{ product.sku }}</td>
+
+                        <td>{{ product.units_sold }}</td>
+
+                        <td>
+                            ₹{{ "{:,.2f}".format(product.revenue|float) }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            No sales records available yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".sales-bar-fill").forEach(function (bar) {
+
+        const percentage = Number(bar.dataset.width);
+
+        if (Number.isFinite(percentage)) {
+
+            bar.style.width =
+                Math.min(100, Math.max(0, percentage)) + "%";
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

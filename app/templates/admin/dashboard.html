@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}StockLoom | Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-shell">
+
+    <!-- ADMIN SIDEBAR -->
+    <aside class="admin-sidebar">
+
+        <h2>StockLoom</h2>
+
+        <p class="sidebar-label">MAIN MENU</p>
+
+        <a class="sidebar-active"
+           href="{{ url_for('admin.dashboard') }}">
+            ◈ Dashboard
+        </a>
+
+        <a href="{{ url_for('products.list_products') }}">
+            ▣ Products
+        </a>
+
+        <a href="{{ url_for('inventory.dashboard') }}">
+            ▤ Inventory
+        </a>
+
+        <a href="{{ url_for('admin.manage_orders') }}">
+            ▧ Order Management
+        </a>
+
+        <a href="{{ url_for('admin.manage_customers') }}">
+            ♙ Customers
+        </a>
+
+        <a href="{{ url_for('inventory.stock_history') }}">
+            ▥ Stock History
+        </a>
+
+        <a href="{{ url_for('admin.sales_reports') }}">
+            ▤ Sales Reports
+        </a>
+
+        <div class="sidebar-user">
+
+            <strong>{{ current_user.full_name }}</strong>
+
+            <span>Administrator</span>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+    <section class="dashboard-main">
+
+        <div class="dashboard-heading">
+
+            <div>
+
+                <p class="dashboard-overline">
+                    BUSINESS OVERVIEW
+                </p>
+
+                <h1>Dashboard</h1>
+
+                <p>
+                    Welcome back, {{ current_user.full_name }}!
+                </p>
+
+            </div>
+
+            <span class="admin-badge">ADMIN</span>
+
+        </div>
+
+
+        <!-- DASHBOARD STATISTICS -->
+        <div class="dashboard-grid">
+
+            <div class="stat-card">
+                <span>Total Products</span>
+                <h2>{{ stats.products }}</h2>
+                <p>Active products</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Customers</span>
+                <h2>{{ stats.customers }}</h2>
+                <p>Registered customers</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Orders</span>
+                <h2>{{ stats.orders }}</h2>
+                <p>Orders received</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Orders</span>
+                <h2>{{ stats.pending }}</h2>
+                <p>Awaiting processing</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Delivered Sales</span>
+                <h2>₹{{ "%.2f"|format(stats.sales) }}</h2>
+                <p>Delivered order value</p>
+            </div>
+
+            <div class="stat-card">
+                <span>Low Stock</span>
+                <h2>{{ stats.low_stock }}</h2>
+                <p>Products to restock</p>
+            </div>
+
+        </div>
+
+
+        <!-- RECENT ORDERS -->
+        <div class="orders-panel">
+
+            <h2>Recent Orders</h2>
+
+            {% if recent_orders %}
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in recent_orders %}
+
+                        <tr>
+
+                            <td>{{ order.order_number }}</td>
+
+                            <td>{{ order.customer_name }}</td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(order.total_amount) }}
+                            </td>
+
+                            <td>{{ order.status }}</td>
+
+                            <td>{{ order.created_at }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <h3>No orders yet</h3>
+
+                <p>
+                    Customer orders will appear here when they are placed.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Management | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <div class="store-section-heading">
+
+            <div>
+                <h2>Customer Management</h2>
+                <p>Manage registered StockLoom customers.</p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-outline">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <!-- CUSTOMER SEARCH -->
+
+        <div class="orders-panel">
+
+            <form method="GET"
+                  action="{{ url_for('admin.manage_customers') }}"
+                  class="store-search">
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Search by customer name or email..."
+                >
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Search
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- CUSTOMER TABLE -->
+
+        <div class="orders-panel">
+
+            <h3>Registered Customers</h3>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Registration Date</th>
+                            <th>Account Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for customer in customers %}
+
+                        <tr>
+
+                            <td>{{ customer.id }}</td>
+
+                            <td>
+                                <strong>{{ customer.full_name }}</strong>
+                            </td>
+
+                            <td>{{ customer.email }}</td>
+
+                            <td>
+                                {{ customer.created_at.strftime('%d-%m-%Y') if customer.created_at else '-' }}
+                            </td>
+
+                            <td>
+
+                                {% if customer.is_active %}
+
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for(
+                                    'admin.customer_details',
+                                    customer_id=customer.id
+                                ) }}"
+                                   class="btn btn-primary">
+                                    View Details
+                                </a>
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'admin.update_customer_status',
+                                          customer_id=customer.id
+                                      ) }}"
+                                      style="margin-top:8px;">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    {% if customer.is_active %}
+
+                                        <button type="submit"
+                                                name="action"
+                                                value="deactivate"
+                                                class="btn btn-outline"
+                                                onclick="return confirm('Deactivate this customer account?')">
+                                            Deactivate
+                                        </button>
+
+                                    {% else %}
+
+                                        <button type="submit"
+                                                name="action"
+                                                value="activate"
+                                                class="btn btn-primary">
+                                            Activate
+                                        </button>
+
+                                    {% endif %}
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <h3>No customers found</h3>
+                                <p>Registered customers will appear here.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

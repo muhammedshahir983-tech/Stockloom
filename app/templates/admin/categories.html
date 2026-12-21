@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}StockLoom | Categories{% endblock %}
+
+{% block content %}
+
+<div class="products-header">
+
+    <div>
+        <p class="dashboard-overline">PRODUCT ORGANIZATION</p>
+
+        <h1>Categories</h1>
+
+        <p>Organize your products into categories.</p>
+    </div>
+
+    <a href="{{ url_for('categories.add_category') }}"
+       class="btn btn-primary">
+        + Add Category
+    </a>
+
+</div>
+
+<div class="orders-panel">
+
+    <h2>Product Categories</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Category ID</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for category in categories %}
+
+                <tr>
+
+                    <td>{{ category.id }}</td>
+
+                    <td>{{ category.name }}</td>
+
+                    <td>{{ category.description or 'No description' }}</td>
+
+                    <td>
+                        <a href="{{ url_for(
+                            'categories.edit_category',
+                            category_id=category.id
+                        ) }}">
+                            Edit
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+                        No categories available yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

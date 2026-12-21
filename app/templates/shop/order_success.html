@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed | StockLoom{% endblock %}
+
+{% block content %}
+
+<div class="store-page">
+
+    <section class="store-section">
+
+        <div class="store-empty">
+
+            <h1 style="color:#17a98e;">
+                ✓ Order Placed Successfully!
+            </h1>
+
+            <p style="margin:20px 0;">
+                Thank you for shopping with StockLoom.
+            </p>
+
+            <div class="orders-panel"
+                 style="text-align:left;">
+
+                <h3>Order Details</h3>
+
+                <p>
+                    <strong>Order Number:</strong>
+                    {{ order.order_number }}
+                </p>
+
+                <p>
+                    <strong>Order Status:</strong>
+                    {{ order.status }}
+                </p>
+
+                <p>
+                    <strong>Order Date:</strong>
+                    {{ order.created_at.strftime('%d-%m-%Y %H:%M') if order.created_at else '-' }}
+                </p>
+
+                <hr style="margin:20px 0;">
+
+                <h3>Purchased Products</h3>
+
+                {% for item in order.items %}
+
+                    <p>
+                        {{ item.product_name }}
+                        × {{ item.quantity }}
+                        — ₹{{ "{:,.2f}".format(item.line_total|float) }}
+                    </p>
+
+                {% endfor %}
+
+                <hr style="margin:20px 0;">
+
+                <h2>
+                    Total: ₹{{ "{:,.2f}".format(order.total_amount|float) }}
+                </h2>
+
+            </div>
+
+            <br>
+
+            <a href="{{ url_for('orders.shop') }}"
+               class="btn btn-primary">
+                Continue Shopping
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

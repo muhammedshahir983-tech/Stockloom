@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}StockLoom | {{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="account-card">
+
+    <p class="dashboard-overline">PRODUCT MANAGEMENT</p>
+
+    <h1>{{ title }}</h1>
+
+    <p class="form-description">
+        Enter the product information below.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-group">
+
+    <label>Product Category</label>
+
+    <select name="category_id" class="form-control">
+
+        <option value="">Select a category</option>
+
+        {% for category in categories %}
+
+        <option value="{{ category.id }}"
+            {% if product and product.category_id == category.id %}
+                selected
+            {% endif %}>
+
+            {{ category.name }}
+
+        </option>
+
+        {% endfor %}
+
+    </select>
+
+</div>       
+
+        <div class="form-group">
+            <label>Product Name</label>
+
+            <input type="text"
+                   name="name"
+                   class="form-control"
+                   value="{{ product.name if product else '' }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>SKU</label>
+
+            <input type="text"
+                   name="sku"
+                   class="form-control"
+                   value="{{ product.sku if product else '' }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+
+            <textarea name="description"
+                      class="form-control"
+                      rows="4">{{ product.description if product and product.description else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Price (INR)</label>
+
+            <input type="number"
+                   name="price"
+                   step="0.01"
+                   min="0"
+                   class="form-control"
+                   value="{{ product.price if product else '' }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Available Stock</label>
+
+            <input type="number"
+                   name="stock_qty"
+                   min="0"
+                   class="form-control"
+                   value="{{ product.stock_qty if product else 0 }}"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label>Low Stock Alert Threshold</label>
+
+            <input type="number"
+                   name="low_stock_threshold"
+                   min="0"
+                   class="form-control"
+                   value="{{ product.low_stock_threshold if product else 5 }}"
+                   required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Product
+        </button>
+
+        <a href="{{ url_for('products.list_products') }}"
+           class="btn"
+           style="background:#e8edf4;color:#17243b">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

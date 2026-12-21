@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}
+Stockloom | My Account
+{% endblock %}
+
+{% block content %}
+
+<div class="account-card">
+
+    <div class="hero-label">
+        CUSTOMER WORKSPACE
+    </div>
+
+    <h1>Welcome, {{ user.full_name }}!</h1>
+
+    <p class="form-description">
+        Your Stockloom account is active.
+        You can manage your account from this workspace.
+    </p>
+
+    <div class="account-details">
+
+        <h2>Account Information</h2>
+
+        <br>
+
+        <p>
+            <strong>Full Name:</strong>
+            {{ user.full_name }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ user.email }}
+        </p>
+
+        <p>
+            <strong>Account Role:</strong>
+            {{ user.role }}
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            {{ "Active" if user.is_active else "Inactive" }}
+        </p>
+
+    </div>
+
+    <br>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <button type="submit" class="btn btn-primary">
+            Sign Out
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
